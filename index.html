@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>D'Varano Fidelidade — Cartão de selos digital</title>
+<meta name="description" content="Cartão fidelidade digital da D'Varano Sorvetes: junte 10 selos e ganhe uma casquinha ou picolé. Promoções, lembrete de proximidade e pedido pelo WhatsApp ou 99Food.">
+<meta name="theme-color" content="#063f3d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="D'Varano">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true">
+      <svg viewBox="0 0 48 48"><path d="M14 20h20l-10 22z" fill="#f2b544"/><path d="M17 26l7 10M31 26l-7 10" stroke="#d98a1f" stroke-width="2" fill="none"/><circle cx="24" cy="15" r="9" fill="#fff"/><circle cx="19" cy="11" r="5" fill="#2fd4c4"/><circle cx="29" cy="11" r="5" fill="#ff5a3c"/></svg>
+    </div>
+    <div>
+      <strong>D'Varano</strong>
+      <small>SORVETES · FIDELIDADE</small>
+    </div>
+  </div>
+  <button class="icon-btn" id="bellBtn" aria-label="Abrir notificações">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/></svg>
+    <span class="badge" id="bellBadge" hidden>0</span>
+  </button>
+</header>
+
+<main id="app">
+  <!-- ============ VIEW: CARTÃO ============ -->
+  <section class="view active" id="view-card" aria-label="Meu cartão fidelidade">
+    <div class="hero reveal">
+      <p class="hero-kicker">Alvorada · Nova Odessa</p>
+      <h1>Seu sorvete<br>vale <em>selos</em>.</h1>
+      <p class="hero-sub">1 selo a cada compra de R$ 15 ou mais. Com 10 selos, você ganha 1 casquinha ou picolé de até R$ 12.</p>
+      <div class="hero-meta">
+        <span id="openStatus" class="pill"></span>
+        <span class="pill pill-ghost">Todos os dias 11h–22h</span>
+      </div>
+    </div>
+
+    <div id="nearBanner" class="near-banner" hidden>
+      <strong>Você está perto da D'Varano!</strong>
+      <span id="nearText"></span>
+      <div class="near-actions">
+        <a class="btn btn-cta btn-sm" id="nearWhats" target="_blank" rel="noopener">Pedir no WhatsApp</a>
+        <button class="btn btn-ghost btn-sm" id="nearDismiss">Agora não</button>
+      </div>
+    </div>
+
+    <article class="loyalty-card reveal" aria-label="Cartão de selos">
+      <div class="card-shine" aria-hidden="true"></div>
+      <div class="card-head">
+        <div>
+          <span class="card-label">Cartão fidelidade</span>
+          <strong id="cardName">Cliente D'Varano</strong>
+        </div>
+        <div class="ring-wrap" role="img" aria-label="Progresso de selos">
+          <svg class="ring" viewBox="0 0 64 64">
+            <circle class="ring-bg" cx="32" cy="32" r="27"></circle>
+            <circle class="ring-fg" id="ringFg" cx="32" cy="32" r="27"></circle>
+          </svg>
+          <span id="ringText">0/10</span>
+        </div>
+      </div>
+
+      <div class="stamps" id="stamps" aria-label="Selos coletados"></div>
+      <p class="card-status" id="cardStatus"></p>
+      <div class="progress"><span id="progressBar"></span></div>
+
+      <div class="qr-zone">
+        <canvas id="qrCanvas" width="196" height="196" aria-label="QR Code do cliente para o caixa escanear"></canvas>
+        <div class="qr-info">
+          <strong>Mostre no caixa</strong>
+          <span>Código renova a cada <b id="qrCountdown">30</b>s — print não vale, é anti-fraude.</span>
+          <code id="memberCode"></code>
+          <button class="btn btn-ghost btn-sm" id="refreshQr">Renovar agora</button>
+        </div>
+      </div>
+      <p class="card-foot" id="expiryText"></p>
+    </article>
+
+    <div class="install-card reveal" id="installCard">
+      <div>
+        <strong>Instale na tela inicial</strong>
+        <span id="installHint">Funciona como app, sem baixar da loja e sem ocupar espaço.</span>
+      </div>
+      <button class="btn btn-cta" id="installBtn">Instalar app</button>
+    </div>
+
+    <form class="panel reveal" id="profileForm">
+      <h2>Meus dados</h2>
+      <label>Nome
+        <input name="name" autocomplete="name" placeholder="Como quer ser chamado(a)?">
+      </label>
+      <label>WhatsApp (com DDD)
+        <input name="phone" inputmode="tel" autocomplete="tel" placeholder="(19) 99999-9999">
+      </label>
+      <label class="check">
+        <input type="checkbox" name="consent">
+        <span>Aceito receber promoções da D'Varano e o uso dos meus dados só para o programa de fidelidade (LGPD). Posso sair quando quiser.</span>
+      </label>
+      <button class="btn btn-primary" type="submit">Salvar meus dados</button>
+      <p class="hint">Nesta versão os dados ficam salvos neste aparelho.</p>
+    </form>
+
+    <div class="tiles reveal">
+      <a class="tile tile-insta" href="https://instagram.com/dvaranosorvetes_alvorada" target="_blank" rel="noopener" aria-label="Seguir D'Varano no Instagram">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.15" fill="currentColor" stroke="none"/></svg>
+        <strong>Seguir no Instagram</strong>
+        <span>@dvaranosorvetes_alvorada</span>
+        <em>Novidades e sabores do dia</em>
+      </a>
+      <div class="tile tile-cashback" aria-label="Cashback em breve">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="6" width="19" height="13" rx="3"/><path d="M2.5 10h19"/><circle cx="17" cy="15" r="1.4" fill="currentColor" stroke="none"/></svg>
+        <strong>Cashback</strong>
+        <span>Saldo de volta nas compras</span>
+        <em class="soon">Em breve</em>
+        <strong class="cash-balance" id="cashBalance">R$ 0,00</strong>
+      </div>
+    </div>
+
+    <section class="panel reveal" aria-label="Histórico de selos">
+      <h2>Histórico</h2>
+      <ul class="history" id="historyList"></ul>
+    </section>
+  </section>
+
+  <!-- ============ VIEW: PROMOÇÕES ============ -->
+  <section class="view" id="view-promos" aria-label="Promoções e notificações">
+    <div class="view-head reveal">
+      <h2>Promoções</h2>
+      <p>Novidades da loja direto no seu celular. Peça pelo WhatsApp ou 99Food.</p>
+    </div>
+    <div class="panel reveal">
+      <h3>Notificações neste aparelho</h3>
+      <p class="hint" id="notifStatus"></p>
+      <button class="btn btn-primary" id="notifBtn">Ativar notificações</button>
+      <button class="btn btn-ghost" id="notifTest">Enviar teste</button>
+    </div>
+    <div id="promoFeed" class="promo-feed"></div>
+  </section>
+
+  <!-- ============ VIEW: PERTO ============ -->
+  <section class="view" id="view-near" aria-label="Lembrete de proximidade">
+    <div class="view-head reveal">
+      <h2>Perto da loja</h2>
+      <p>Ative e a gente te lembra quando você estiver pertinho da D'Varano.</p>
+    </div>
+    <div class="panel reveal">
+      <div class="distance-orb" id="distanceOrb"><span id="distanceText">—</span><small>distância</small></div>
+      <p class="hint" id="geoStatus">Localização desligada. Nada é enviado para servidor nesta versão.</p>
+      <button class="btn btn-primary" id="geoBtn">Ativar lembrete de proximidade</button>
+      <button class="btn btn-ghost" id="geoSimulate">Simular: estou perto da loja</button>
+      <p class="hint">Limite honesto: site/PWA não roda geofence em segundo plano como Apple/Google Wallet. O lembrete funciona com o app aberto ou ao abrir o app perto da loja.</p>
+    </div>
+    <div class="panel reveal">
+      <h3>D'Varano Sorvetes</h3>
+      <p>R. Jequitibás, 380 — Jardim Alvorada, Nova Odessa/SP<br>Todos os dias, 11h às 22h</p>
+      <div class="row-actions">
+        <a class="btn btn-cta" id="routeBtn" target="_blank" rel="noopener">Como chegar</a>
+        <a class="btn btn-primary" id="whatsBtn2" target="_blank" rel="noopener">WhatsApp da loja</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ VIEW: ADMIN ============ -->
+  <section class="view" id="view-admin" aria-label="Área da loja">
+    <div class="view-head reveal">
+      <h2>Área da loja</h2>
+      <p>Caixa: dar selo, resgatar prêmio, lançar promoção e configurar.</p>
+    </div>
+
+    <form class="panel reveal" id="pinForm">
+      <h3>Acesso da equipe</h3>
+      <label>PIN da loja
+        <input name="pin" inputmode="numeric" type="password" placeholder="PIN de demonstração: 1234" autocomplete="off">
+      </label>
+      <button class="btn btn-primary" type="submit">Entrar</button>
+      <p class="hint">Troque o PIN em Configurações depois do primeiro acesso.</p>
+    </form>
+
+    <div id="adminArea" hidden>
+      <div class="stats reveal" id="adminStats"></div>
+
+      <div class="panel reveal">
+        <h3>Dar selo / resgatar</h3>
+        <p class="hint">Escaneie o QR do cliente ou digite o código do cartão dele.</p>
+        <video id="scanVideo" playsinline muted hidden></video>
+        <div class="row-actions">
+          <button class="btn btn-primary" id="scanBtn">Escanear QR com a câmera</button>
+          <button class="btn btn-ghost" id="scanStop" hidden>Parar câmera</button>
+        </div>
+        <label>Código do cliente
+          <input id="manualCode" placeholder="Ex.: DV-XXXXXX" autocomplete="off">
+        </label>
+        <label>Valor da compra (R$)
+          <input id="purchaseValue" inputmode="decimal" placeholder="Ex.: 18,00">
+        </label>
+        <div class="row-actions">
+          <button class="btn btn-cta" id="addStampBtn">Adicionar selo</button>
+          <button class="btn btn-ghost" id="redeemBtn">Resgatar prêmio (10 selos)</button>
+        </div>
+        <p class="hint" id="adminFeedback" role="status"></p>
+      </div>
+
+      <form class="panel reveal" id="promoForm">
+        <h3>Lançar promoção / notificação</h3>
+        <label>Título
+          <input name="title" required placeholder="Ex.: Terça do selo em dobro">
+        </label>
+        <label>Texto
+          <textarea name="text" rows="3" required placeholder="Ex.: Hoje cada compra acima de R$ 15 vale 2 selos. Passa aqui!"></textarea>
+        </label>
+        <label>Botão leva para
+          <select name="cta">
+            <option value="whatsapp">WhatsApp da loja</option>
+            <option value="food99">99Food</option>
+            <option value="instagram">Instagram</option>
+            <option value="none">Sem botão</option>
+          </select>
+        </label>
+        <label class="check">
+          <input type="checkbox" name="notify" checked>
+          <span>Mostrar notificação neste aparelho ao publicar</span>
+        </label>
+        <button class="btn btn-cta" type="submit">Publicar promoção</button>
+        <p class="hint">Nesta versão a promoção aparece no app deste aparelho. Para enviar push para todos os clientes é preciso o backend (ver README).</p>
+      </form>
+
+      <form class="panel reveal" id="settingsForm">
+        <h3>Configurações</h3>
+        <label>Link oficial do 99Food (EDITAR)
+          <input name="food99Url" placeholder="https://... (cole o link da loja no 99Food)">
+        </label>
+        <label>Latitude da loja
+          <input name="lat" inputmode="decimal">
+        </label>
+        <label>Longitude da loja
+          <input name="lng" inputmode="decimal">
+        </label>
+        <label>Raio do lembrete (metros)
+          <input name="radius" inputmode="numeric">
+        </label>
+        <label>Novo PIN da loja
+          <input name="newPin" inputmode="numeric" type="password" placeholder="Deixe vazio para manter">
+        </label>
+        <button class="btn btn-primary" type="submit">Salvar configurações</button>
+      </form>
+
+      <div class="panel reveal">
+        <h3>Clientes neste aparelho</h3>
+        <ul class="history" id="customerList"></ul>
+        <button class="btn btn-ghost" id="logoutBtn">Sair da área da loja</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav" aria-label="Navegação principal">
+  <button data-view="view-card" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/></svg><span>Cartão</span></button>
+  <button data-view="view-promos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.8 4.6L18.5 9l-4.7 1.4L12 15l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg><span>Promoções</span><span class="badge nav-badge" id="promoBadge" hidden>0</span></button>
+  <button data-view="view-near"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg><span>Perto</span></button>
+  <button data-view="view-admin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path d="M2 14h4M10 8h4M18 16h4"/></svg><span>Loja</span></button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<div id="testReport" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
